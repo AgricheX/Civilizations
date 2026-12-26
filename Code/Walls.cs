@@ -497,7 +497,7 @@ namespace Civilizations
                     if (n == null || Mine(n, k)) continue;
                     Kingdom o = n.city != null && G.Ok(n.city) ? n.city.kingdom : null;
                     bool want;
-                    if (o != null && o.isCiv())
+                    if (G.Nation(o))
                     {
                         if (!against.TryGetValue(o.data.id, out want)) against[o.data.id] = want = WallAgainst(k, o, p);
                     }

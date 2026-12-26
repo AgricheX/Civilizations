@@ -132,7 +132,7 @@ namespace Civilizations
         public static void CivilWar(Kingdom k, KProfile p)
         {
             City cap = k.capital;
-            List<City> cities = G.Cities(k).Where(c => c != cap && c.hasLeader() && G.Ok(c.leader)).ToList();
+            List<City> cities = G.Cities(k).Where(c => c != cap && c.hasLeader() && G.CanRule(c.leader)).ToList();
             if (cities.Count == 0) return;
             WorldTile ct = G.Tile(cap);
             cities.Sort((a, b) => (ct == null ? 0f : G.Dist(G.Tile(b), ct)).CompareTo(ct == null ? 0f : G.Dist(G.Tile(a), ct)));
@@ -154,7 +154,7 @@ namespace Civilizations
             Culture kc = k.getCulture();
             foreach (City c in G.Cities(k))
             {
-                if (c == cap || !c.hasLeader() || !G.Ok(c.leader)) continue;
+                if (c == cap || !c.hasLeader() || !G.CanRule(c.leader)) continue;
                 bool foreign = (kc != null && c.getCulture() != null && c.getCulture() != kc) || Xeno.ForeignShare(c) > 0.5f;
                 if (!foreign) continue;
                 Kingdom rebel = c.makeOwnKingdom(c.leader, true);

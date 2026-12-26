@@ -460,13 +460,13 @@ namespace Civilizations
             if (span.Count == 0) return;
             NetPost top = span.OrderByDescending(x => x.Likes + x.Shares * 3).First();
             var tag = span.Where(x => x.Tag.Length > 0).GroupBy(x => x.Tag).OrderByDescending(g => g.Count()).FirstOrDefault();
-            var star = span.Where(x => x.Who == "person").GroupBy(x => x.Author).OrderByDescending(g => g.Sum(x => x.Likes)).FirstOrDefault();
+            var star = span.Where(x => x.Who == "person").GroupBy(x => x.Author).OrderByDescending(g => g.Sum(x => (long)x.Likes)).FirstOrDefault();
             Kingdom best = online.OrderByDescending(Reputation).First();
             string text = Line("net_recap_world", last + 1, G.Year, top.Author, G.Short(top.Likes), tag != null ? tag.Key : "-", star != null ? star.Key : "-", G.Name(best), span.Count);
             NetPost p = Make("system", "recap", Txt.F("net_recap_author", G.Year), "@retro" + G.Year, best, "world_recap", text);
             p.Important = true;
             p.Icon = "ui/Icons/civ/net/recap";
-            p.Likes = span.Sum(x => x.Likes) / 20 + 10;
+            p.Likes = (int)Math.Min(1000000000L, span.Sum(x => (long)x.Likes) / 20 + 10);
             p.Shares = p.Likes / 4;
             _feed.Add(p);
             Version++;

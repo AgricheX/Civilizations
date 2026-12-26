@@ -507,7 +507,7 @@ namespace Civilizations
         private static Kingdom Independent(City c, bool tribe)
         {
             if (c == null || !G.Ok(c.kingdom) || G.Cities(c.kingdom).Count < 2) return null;
-            Actor leader = c.hasLeader() && G.Ok(c.leader) ? c.leader : c.units.FirstOrDefault(x => G.Ok(x) && x.isAdult() && !x.isKing());
+            Actor leader = c.hasLeader() && G.CanRule(c.leader) ? c.leader : c.units.FirstOrDefault(x => G.CanRule(x) && x.isAdult() && !x.isKing());
             if (leader == null) return null;
             if (!c.hasLeader()) c.setLeader(leader, true);
             Kingdom nk = c.makeOwnKingdom(leader, true);

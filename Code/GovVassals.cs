@@ -197,7 +197,7 @@ namespace Civilizations
         {
             if (!G.Ok(c) || !G.Ok(lord) || c == lord.capital || c.kingdom != lord) return null;
             Actor a = ruler ?? Gov.Somebody(c);
-            if (a == null) return null;
+            if (!G.CanRule(a)) return null;
             Kingdom nk;
             Busy = true;
             try
@@ -314,7 +314,7 @@ namespace Civilizations
             foreach (City c in G.Cities(k)) if (c.neighbours_kingdoms != null) foreach (Kingdom o in c.neighbours_kingdoms) near.Add(o);
             float mine = CampStrength(k);
             float need = Gov.Form(k) == "empire" ? 2f : 3f;
-            return near.Where(o => G.Ok(o) && o != k && o.isCiv() && !Player.Is(o) && Diplomacy.DepOf(o) == null && Diplomacy.DependentsOf(o).Count == 0 && !o.getWars().Any(w => w != null && !w.hasEnded()) && Regard(o, k) >= 0 && Fog.Knows(k, o) && CampOf(o) * need < mine).OrderBy(o => Profile.Get(o).Strength).FirstOrDefault();
+            return near.Where(o => G.Nation(o) && o != k && !Player.Is(o) && Diplomacy.DepOf(o) == null && Diplomacy.DependentsOf(o).Count == 0 && !o.getWars().Any(w => w != null && !w.hasEnded()) && Regard(o, k) >= 0 && Fog.Knows(k, o) && CampOf(o) * need < mine).OrderBy(o => Profile.Get(o).Strength).FirstOrDefault();
         }
 
         private static float CampOf(Kingdom o)

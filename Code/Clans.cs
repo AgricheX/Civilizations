@@ -202,7 +202,7 @@ namespace Civilizations
                         break;
                     }
                 }
-                if (seat != null && seat.leader != null)
+                if (seat != null && G.CanRule(seat.leader))
                 {
                     Kingdom nk = seat.makeOwnKingdom(seat.leader, true);
                     if (nk != null)

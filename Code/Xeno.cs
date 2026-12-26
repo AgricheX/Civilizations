@@ -237,6 +237,7 @@ namespace Civilizations
 
         private static void Revolt(City c, Actor leader)
         {
+            if (!G.CanRule(leader)) return;
             Kingdom old = c.kingdom;
             try
             {

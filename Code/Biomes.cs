@@ -132,6 +132,8 @@ namespace Civilizations
             DropAsset nd = AssetManager.drops.clone(id, drop.id);
             nd.drop_type_low = b.tile_low;
             nd.drop_type_high = b.tile_high;
+            nd.cached_drop_type_low = b._cached_tile_low;
+            nd.cached_drop_type_high = b._cached_tile_high;
             GodPower np = AssetManager.powers.clone(id, power.id);
             np.drop_id = id;
             np.name = id;
@@ -156,6 +158,7 @@ namespace Civilizations
                     string id = "seeds_civ_" + d.Id;
                     if (!d.Seed || AssetManager.powers.get(id) == null) continue;
                     Tab.Label(id, Txt.F("civ_biome_seeds", Txt.T(BiomeId(d.Id))), Txt.T(BiomeId(d.Id) + "_d"));
+                    LM.AddToCurrentLocale(id + "_description", Txt.T(BiomeId(d.Id) + "_d"));
                     PowerButton b = PowerButtonCreator.CreateGodPowerButton(id, UiKit.Icon("ui/Icons/civ/biome/" + d.Id));
                     PowerButtonCreator.AddButtonToTab(b, tab);
                     if (at >= 0)
@@ -225,8 +228,8 @@ namespace Civilizations
                 if (!G.Ok(c.kingdom)) continue;
                 WorldTile t = G.Tile(c);
                 if (t == null) continue;
-                if (Pollution.Level(c) > 60f && G.Chance(0.25f)) Paint("industrial", t, 6, 0.25f);
-                else if (Pollution.Level(c) < 10f && G.Chance(0.1f)) Restore(t, 6);
+                if (Pollution.Level(c) > 0.6f && G.Chance(0.25f)) Paint("industrial", t, 6, 0.25f);
+                else if (Pollution.Level(c) < 0.1f && G.Chance(0.1f)) Restore(t, 6);
                 int era = Research.Era(c.kingdom);
                 if (era >= 2 && era <= 10 && c.getPopulationPeople() >= 40 && G.Chance(0.2f)) Paint("farmland", t, 7, 0.2f);
             }

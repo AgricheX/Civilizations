@@ -246,7 +246,7 @@ namespace Civilizations
             var newly = new List<Kingdom>();
             foreach (Kingdom o in G.Kingdoms())
             {
-                if (o == k || known.Contains(o.data.id)) continue;
+                if (!G.Ok(o) || o == k || known.Contains(o.data.id)) continue;
                 bool meet = false;
                 foreach (City c in G.Cities(o))
                 {
@@ -265,7 +265,7 @@ namespace Civilizations
             foreach (City c in G.Cities(k))
             {
                 if (c.neighbours_kingdoms == null) continue;
-                foreach (Kingdom o in c.neighbours_kingdoms) if (G.Ok(o) && o != k && !known.Contains(o.data.id)) newly.Add(o);
+                foreach (Kingdom o in c.neighbours_kingdoms) if (G.Nation(o) && o != k && !known.Contains(o.data.id)) newly.Add(o);
             }
             Store.Put(k.data, KInit, 1);
             foreach (Kingdom o in newly.Distinct()) Meet(k, o, !first && !init);

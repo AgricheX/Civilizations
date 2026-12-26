@@ -61,7 +61,7 @@ namespace Civilizations
             });
             Hub.On(Hub.PeaceTerms, e =>
             {
-                if (!G.Ok(e.K) || !G.Ok(e.O) || e.Id == "white_peace") return;
+                if (!G.Ok(e.K) || !G.Ok(e.O) || e.K == e.O || e.Id == "white_peace") return;
                 if (e.Id.Contains("annexation")) AddAe(e.K, 12f);
                 else if (e.Id.Contains("puppet") || e.Id.Contains("vassal") || e.Id.Contains("colony") || e.Id.Contains("protectorate")) AddAe(e.K, 6f);
                 Store.Put(e.O.data, KHumil, e.K.data.id.ToString());
@@ -304,7 +304,7 @@ namespace Civilizations
             int since = G.Year - Store.Int(k.data, KHumilY, G.Year);
             long id;
             Kingdom o = long.TryParse(s, out id) ? G.KingdomById(s) : null;
-            if (!G.Ok(o) || since > 60)
+            if (!G.Ok(o) || o == k || since > 60)
             {
                 Store.Put(k.data, KHumil, "");
                 Bonus.Dirty(k);
@@ -312,16 +312,18 @@ namespace Civilizations
             }
             if (since < 10 || p.AtWar || Player.Locks(k, "war") || Diplomacy.Overlord(k) == o) return;
             if (p.Strength < Profile.Get(o).Strength * 0.9f || !G.Chance(0.04f * yrs)) return;
-            Store.Put(k.data, KHumil, "");
+            global::War war;
             Escalating = true;
             try
             {
-                World.world.diplomacy.startWar(k, o, WarTypeLibrary.normal);
+                war = World.world.diplomacy.startWar(k, o, WarTypeLibrary.normal);
             }
             finally
             {
                 Escalating = false;
             }
+            if (war == null) return;
+            Store.Put(k.data, KHumil, "");
             Chronicle.Log("revanche", k, G.Name(k), G.Name(o), null, o);
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Civilizations
@@ -875,18 +876,24 @@ namespace Civilizations
         public static HashSet<Kingdom> Contacts(Kingdom k)
         {
             KeyValuePair<int, HashSet<Kingdom>> cached;
-            if (_contacts.TryGetValue(k.data.id, out cached) && cached.Key == G.Year) return cached.Value;
+            if (_contacts.TryGetValue(k.data.id, out cached) && cached.Key == G.Year)
+            {
+                if (cached.Value.All(G.Ok)) return cached.Value;
+                var live = new HashSet<Kingdom>(cached.Value.Where(G.Ok));
+                _contacts[k.data.id] = new KeyValuePair<int, HashSet<Kingdom>>(G.Year, live);
+                return live;
+            }
             var set = new HashSet<Kingdom>();
             foreach (City c in G.Cities(k))
             {
                 foreach (Kingdom o in c.neighbours_kingdoms)
                 {
-                    if (o != null && o != k && o.isAlive() && o.isCiv()) set.Add(o);
+                    if (o != k && G.Nation(o)) set.Add(o);
                 }
             }
             foreach (Kingdom o in Economy.TradePartners(k))
             {
-                if (o != null && o != k && o.isAlive()) set.Add(o);
+                if (o != k && G.Ok(o)) set.Add(o);
             }
             if (Internet.Exists(k))
             {

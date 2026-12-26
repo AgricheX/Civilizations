@@ -41,7 +41,7 @@ namespace Civilizations
             var list = new List<Kingdom>();
             foreach (Kingdom k in World.world.kingdoms.list)
             {
-                if (k != null && k.isAlive() && k.isCiv()) list.Add(k);
+                if (k != null && k.isAlive() && k.data != null && k.asset != null && k.isCiv()) list.Add(k);
             }
             _kc = list; _kf = Time.frameCount; _kn = n;
             return list;
@@ -89,7 +89,19 @@ namespace Civilizations
 
         public static bool Ok(Kingdom k)
         {
-            return k != null && k.isAlive() && k.data != null;
+            return k != null && k.isAlive() && k.data != null && k.asset != null;
+        }
+
+        public static bool Nation(Kingdom k)
+        {
+            return Ok(k) && !k.wild && k.isCiv();
+        }
+
+        public static bool CanRule(Actor a)
+        {
+            if (!Ok(a) || a.asset == null || string.IsNullOrEmpty(a.asset.kingdom_id_civilization)) return false;
+            KingdomAsset ka = AssetManager.kingdoms.get(a.asset.kingdom_id_civilization);
+            return ka != null && ka.civ;
         }
 
         public static float Clamp(float v, float a, float b)

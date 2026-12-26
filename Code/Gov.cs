@@ -244,9 +244,9 @@ namespace Civilizations
         public static Actor Somebody(City c)
         {
             if (!G.Ok(c)) return null;
-            if (G.Ok(c.leader)) return c.leader;
-            foreach (Actor a in c.units) if (G.Ok(a) && a.isAdult()) return a;
-            foreach (Actor a in c.units) if (G.Ok(a)) return a;
+            if (G.CanRule(c.leader)) return c.leader;
+            foreach (Actor a in c.units) if (G.CanRule(a) && a.isAdult()) return a;
+            foreach (Actor a in c.units) if (G.CanRule(a)) return a;
             return null;
         }
 

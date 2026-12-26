@@ -304,7 +304,7 @@ namespace Civilizations
                 float cap = 0.05f + hab * 20f + p.Nodes.Count * 2f;
                 float tf = Cosmos.TimeFactor(Cosmos.Spread(Cosmos.St.Home, p.Seat));
                 float growth = 0.04f * hab * yrs * Math.Min(20f, tf);
-                p.Pop = Math.Min(cap, p.Pop + p.Pop * growth * (1f - p.Pop / Math.Max(0.01f, cap)) + 0.0005f * yrs);
+                p.Pop = Grow(p.Pop, cap, growth, yrs);
                 if (p.Grace > 0) p.Grace = Math.Max(0, p.Grace - yrs);
                 if (G.Ok(k))
                 {
@@ -315,6 +315,14 @@ namespace Civilizations
                 }
                 else Drift(p, yrs);
             }
+        }
+
+        private static float Grow(float pop, float cap, float growth, int yrs)
+        {
+            if (!(pop > 0f) || float.IsInfinity(pop)) pop = 0.001f;
+            double next = cap / (1.0 + (cap / (double)pop - 1.0) * Math.Exp(-growth));
+            if (pop < cap) next = Math.Min(cap, next + 0.0005 * yrs);
+            return (float)Math.Max(0.001, next);
         }
 
         private static int Lag(Kingdom k, Polity p)
